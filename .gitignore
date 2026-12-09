@@ -4,4 +4,4 @@ target/
 .project
 *.rar
 *.log
-.idea/
+.idea/test-output/
