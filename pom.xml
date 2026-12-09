@@ -28,13 +28,13 @@
         <groups></groups>
         <excluded.groups>bug,ui</excluded.groups>
 
-        <!-- Project web chính -->
-        <webapp.dir>${project.basedir}/../Restauren/src/main/webapp</webapp.dir>
+        <!-- SỬA: Restauren nằm trong repo, cùng cấp với pom.xml này -->
+        <webapp.dir>${project.basedir}/Restauren/src/main/webapp</webapp.dir>
 
         <!-- Địa chỉ website -->
         <baseUrl>http://localhost:8080/Restauren</baseUrl>
 
-        <!-- Hiển thị Chrome -->
+        <!-- Hiển thị Chrome (CI truyền -Dheadless=true để ghi đè) -->
         <headless>false</headless>
     </properties>
 
@@ -106,6 +106,28 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- THÊM: các thư viện mà code của Restauren (UserDAO, model...) cần để biên dịch -->
+        <dependency>
+            <groupId>org.mindrot</groupId>
+            <artifactId>jbcrypt</artifactId>
+            <version>0.4</version>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>jakarta.servlet</groupId>
+            <artifactId>jakarta.servlet-api</artifactId>
+            <version>6.0.0</version>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.eclipse.angus</groupId>
+            <artifactId>angus-mail</artifactId>
+            <version>2.0.2</version>
+            <scope>test</scope>
+        </dependency>
+
     </dependencies>
 
     <!-- ================= BUILD ================= -->
@@ -123,6 +145,27 @@
                 </configuration>
             </plugin>
 
+            <!-- THÊM: đưa source của Restauren vào classpath của test (dao.UserDAO, model.User) -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <version>3.5.0</version>
+                <executions>
+                    <execution>
+                        <id>add-restauren-sources</id>
+                        <phase>generate-test-sources</phase>
+                        <goals>
+                            <goal>add-test-source</goal>
+                        </goals>
+                        <configuration>
+                            <sources>
+                                <source>${project.basedir}/Restauren/src/main/java</source>
+                            </sources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
             <!-- TestNG + Surefire -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -134,11 +177,9 @@
                     <groups>${groups}</groups>
                     <excludedGroups>${excluded.groups}</excludedGroups>
 
-                    <!-- Nhận diện các file kiểm thử -->
+                    <!-- SỬA: nhận mọi file *Test.java ở mọi package -->
                     <includes>
-                        <include>**/login/*Test.java</include>
-                        <include>**/selenium/*Test.java</include>
-                        <include>**/unit/*Test.java</include>
+                        <include>**/*Test.java</include>
                     </includes>
 
                     <!-- Không chạy JUnit trong cấu hình TestNG -->
