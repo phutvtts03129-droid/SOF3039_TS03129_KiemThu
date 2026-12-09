@@ -35,8 +35,11 @@ jobs:
 
       - name: Nạp database
         run: |
-          docker cp database/restauren.sql mssql:/tmp/restauren.sql   # TODO: đường dẫn file .sql của bạn
-          docker exec mssql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$SA_PASSWORD" -C -i /tmp/restauren.sql
+          # Xóa dòng chỉ định đường dẫn file Windows C:\... để SQL Server trên Linux tạo file mdf/ldf mặc định
+          sed -i "/FILENAME = N'C:\\\\Program Files/,+1d" database/nha.sql
+
+          docker cp database/nha.sql mssql:/tmp/nha.sql
+          docker exec mssql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$SA_PASSWORD" -C -i /tmp/nha.sql
 
       # 2. Build web
       - name: Build WAR
