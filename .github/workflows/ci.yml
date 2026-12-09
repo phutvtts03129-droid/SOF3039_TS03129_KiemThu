@@ -55,9 +55,17 @@ jobs:
           done
           echo "Web không lên"; cat apache-tomcat-10.1.34/logs/catalina.out; exit 1
 
+      # THÊM: ép mọi lần mở Chrome đều chạy headless, không cần sửa file test
+      - name: Cấu hình Chrome headless cho CI
+        run: |
+          sudo mv /usr/bin/google-chrome /usr/bin/google-chrome-real
+          printf '#!/bin/bash\nexec /usr/bin/google-chrome-real --headless=new --no-sandbox --disable-dev-shm-usage --disable-gpu --window-size=1920,1080 "$@"\n' | sudo tee /usr/bin/google-chrome > /dev/null
+          sudo chmod +x /usr/bin/google-chrome
+          google-chrome --version
+
       # 4. Test
       - name: Chạy Selenium test
-        run: mvn -B clean test -Dheadless=true -DbaseUrl=http://localhost:8080/Restauren   # SỬA: bỏ -f GreenMarst_Exam/
+        run: mvn -B clean test -Dheadless=true -DbaseUrl=http://localhost:8080/Restauren
 
       # 5. Báo cáo
       - name: Lưu báo cáo
