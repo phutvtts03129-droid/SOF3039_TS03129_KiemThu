@@ -1,7 +1,7 @@
 target/
+test-output/
 .settings/
 .classpath
 .project
 *.rar
 *.log
-.idea/test-output/
